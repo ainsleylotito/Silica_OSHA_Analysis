@@ -415,7 +415,7 @@ al_pel_plot <- ggplot(plot_dat, aes(x = duration, y = silica_conc, shape = lod_s
   scale_linetype_manual(
     name = "Reference Limits",
     values = c("Action Level (25 µg/m³)" = "dashed",
-               "PEL (50 µg/m³)" = "dotdash")
+               "PEL (50 µg/m³)" = "dashed")
   ) +
   guides(
     linetype = guide_legend(override.aes = list(colour = c("#ff7f0e", "#d62728")))
@@ -509,9 +509,8 @@ al_pel_plot2 <- ggplot(plot_dat2, aes(x = year, y = silica_conc, shape = lod_sta
 print(al_pel_plot2) 
 
 
-ggsave("../Output/duration_concentration_plot.png", al_pel_plot)
+ggsave("../Output/duration_concentration_plot_medium_long.png", al_pel_plot2)
 ``` 
-```
 
 ## Over PEL Plot: 
 
@@ -607,8 +606,6 @@ library(performance)
 r2_mcfadden(loq_glm)
 
 r2_mcfadden(loq_glm, vcov. = vc_cl)
-
-
 ```  
 Let's repeat, this time ignoring the year 2004: 
 ```{r}
@@ -635,8 +632,6 @@ exp(coefci(loq_glm2, vcov. = vc_cl))
 r2_mcfadden(loq_glm2)
 
 ```
-
-
 
 Investigating a mixed model (although we ultimately will not report on it):
 ```{r}
