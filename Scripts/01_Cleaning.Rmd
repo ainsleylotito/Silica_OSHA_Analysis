@@ -102,7 +102,7 @@ clean_osha <- function(df){
   time >= 360                 ~ "Long-Term",
   TRUE                        ~ NA_character_
 ),
-    lod = grepl("^\\s*<", result),
+  lod = grepl("^\\s*<", result) | grepl("<", qualifier, fixed = TRUE), #limit of detection = yes if contains less than symbol in result or in qualifier
  loq = grepl("ND", qualifier),
     result_num = as.numeric(gsub("<\\s*", "", result))
     ) |> 

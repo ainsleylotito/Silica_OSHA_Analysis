@@ -283,6 +283,62 @@ study_dat |>
 ``` 
 
 
+### Number of samples per year by duration 
+
+```{r}
+samples_per_year_by_duration <- all_data |> 
+ group_by(year, duration) |> 
+  summarize(n_year = n()) |> 
+  mutate(year = as.numeric(as.character(year))) 
+
+head(samples_per_year_by_duration)
+
+
+samples_per_year_by_duration$duration <- factor(
+  samples_per_year_by_duration$duration,
+  levels = c("Long-Term", "Medium-Term", "Short-Term", "Task-Based")  
+)
+
+fig4 <- ggplot(samples_per_year_by_duration, aes(x =as.numeric(year), y = n_year)) + 
+  facet_wrap(~duration)+
+  geom_point()+
+  geom_line()+
+  labs(x = "Year", y = "Number of samples")+ 
+  scale_x_continuous(breaks = seq(min(samples_per_year_by_duration$year), max(samples_per_year_by_duration$year), 1)) +
+   theme_classic()+
+  
+  theme(plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5), 
+    axis.text.x = element_text(angle = 45, hjust = 1))  
+
+print(fig4) 
+
+
+ggsave("../Output/samples_per_year_by_duration_facet_wrap.png", fig4, 
+       width = 9, 
+       height = 4)
+
+fig4.2 <- ggplot(samples_per_year_by_duration, aes(x =as.numeric(year), y = n_year, col = duration)) + 
+  geom_point()+
+  geom_line()+
+ scale_color_manual(values = RColorBrewer::brewer.pal(9, "Blues")[c(9, 7.5, 6, 4.8)], name = "Sample Duration")+
+  labs(x = "Year", y = "Number of samples")+ 
+  scale_x_continuous(breaks = seq(min(samples_per_year_by_duration$year), max(samples_per_year_by_duration$year), 1)) +
+  scale_y_continuous(breaks = seq(0, 200, 25)) +
+ 
+   theme_classic()+
+  
+  theme(plot.title = element_text(hjust = 0.5),
+    plot.subtitle = element_text(hjust = 0.5), 
+    axis.text.x = element_text(angle = 45, hjust = 1))  
+
+print(fig4.2)
+
+ggsave("../Output/samples_per_year_by_duration_color.png", fig4.2, 
+       width = 8, 
+       height = 4)
+```
+
 ## Over PEL  
 
 Let's start by summarizing in terms of by year: 
@@ -314,7 +370,7 @@ over_PEL_duration
 ## AL and PEL plot 
 
 ```{r}
-# --- Prep: order duration groups, label lod status ---
+# Prep: order duration groups, label lod status 
 plot_dat <- study_dat %>%
   mutate(
     duration = factor(duration,
@@ -382,7 +438,80 @@ print(al_pel_plot)
 
 ggsave("../Output/duration_concentration_plot.png", al_pel_plot)
 ``` 
+### Medium- and Long- Term Samples by Year 
 
+Next, we are going to subset to just the medium- and long-term samples, and replicate the graph, this time stratifying by the annual counts instad of by task duration.
+
+```{r}
+# Prep: order duration groups, label lod status ---
+plot_dat2 <- study_dat %>%
+  filter(duration %in% c("Medium-Term", "Long-Term")) %>% 
+  mutate(
+    lod_status = factor(lod, levels = c(FALSE, TRUE),
+                         labels = c("Reported Measurement", "Below LOD"))
+  ) 
+
+al_pel_plot2 <- ggplot(plot_dat2, aes(x = year, y = silica_conc, shape = lod_status, color = lod_status)) +
+  
+  # Reported Measurement: drawn first (bottom layer), semi-transparent
+  geom_jitter(
+    data = subset(plot_dat2, lod_status == "Reported Measurement"),
+    width = 0.15, size = 1.3, alpha = 0.8
+  ) +
+  
+  # Below LOD: drawn second (top layer), fully opaque, no alpha
+  geom_jitter(
+    data = subset(plot_dat2, lod_status == "Below LOD"),
+    width = 0.15, size = 1.3, alpha = 1
+  ) +
+
+  # Reference limits (fixed colors via override so they don't clash with the point color scale)
+  geom_hline(aes(yintercept = 25, linetype = "Action Level (25 µg/m³)"),
+             color = "#ff7f0e", linewidth = 0.8) +
+  geom_hline(aes(yintercept = 50, linetype = "PEL (50 µg/m³)"),
+             color = "#d62728", linewidth = 0.8) +
+  scale_y_log10(
+    breaks = c(1, 5, 10, 25, 50, 100, 500, 1000, 5000), 
+    limits = c(1, 6000)
+  ) +
+  scale_shape_manual(
+    name = "Measurement Type",
+    values = c("Reported Measurement" = 16,
+               "Below LOD" = 17)
+  ) +
+  scale_color_manual(
+    name = "Measurement Type",
+    values = c("Reported Measurement" = "grey40",
+               "Below LOD" = "black")
+  ) +
+  scale_linetype_manual(
+    name = "Reference Limits",
+    values = c("Action Level (25 µg/m³)" = "dashed",
+               "PEL (50 µg/m³)" = "dashed")
+  ) +
+  guides(
+    linetype = guide_legend(override.aes = list(colour = c("#ff7f0e", "#d62728")))
+  ) +
+  labs(
+    x = NULL,
+    y = "RCS Concentration (µg/m³) [Log10 Scale]"
+  ) +
+  theme_classic() +
+  theme(
+    plot.title = element_text(hjust = 0.5),
+    legend.position = "bottom",
+    legend.box = "vertical", 
+    legend.key.size = unit(0.3, "cm"),
+     legend.text = element_text(size = 8),
+    legend.title = element_text(size = 9)
+  ) 
+
+print(al_pel_plot2) 
+
+
+ggsave("../Output/duration_concentration_plot.png", al_pel_plot)
+``` 
+```
 
 ## Over PEL Plot: 
 
