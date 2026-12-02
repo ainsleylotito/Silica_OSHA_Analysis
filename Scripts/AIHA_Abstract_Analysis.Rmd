@@ -509,7 +509,7 @@ al_pel_plot2 <- ggplot(plot_dat2, aes(x = year, y = silica_conc, shape = lod_sta
 print(al_pel_plot2) 
 
 
-ggsave("../Output/duration_concentration_plot_medium_long.png", al_pel_plot2)
+ggsave("../Output/annual_concentration_plot_medium_long.png", al_pel_plot2)
 ``` 
 
 ## Over PEL Plot: 
