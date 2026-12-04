@@ -339,6 +339,7 @@ ggsave("../Output/samples_per_year_by_duration_color.png", fig4.2,
        height = 4)
 ```
 
+
 ## Over PEL  
 
 Let's start by summarizing in terms of by year: 
@@ -438,6 +439,7 @@ print(al_pel_plot)
 
 ggsave("../Output/duration_concentration_plot.png", al_pel_plot)
 ``` 
+
 ### Medium- and Long- Term Samples by Year 
 
 Next, we are going to subset to just the medium- and long-term samples, and replicate the graph, this time stratifying by the annual counts instad of by task duration.
@@ -510,7 +512,39 @@ print(al_pel_plot2)
 
 
 ggsave("../Output/annual_concentration_plot_medium_long.png", al_pel_plot2)
+```  
+
+
+#### Count Annual Medium- and Long- Term  
+
+Let's get a count of how many of each sample occurred per year, and how many exceeded the PEL:
+
+```{r} 
+library(gt) 
+
+
+plot_dat2 %>% 
+  mutate(over_PEL = silica_conc > 50) %>% 
+  group_by(year) %>% 
+  summarize(
+    n          = n(),
+    n_over_PEL = sum(over_PEL, na.rm = TRUE),
+    pct_over   = n_over_PEL / n
+  ) %>% 
+  gt() %>% 
+  cols_label(
+    year       = "Year",
+    n          = "Samples (n)",
+    n_over_PEL = "Over PEL (n)",
+    pct_over   = "Over PEL (%)"
+  ) %>% 
+  fmt_percent(pct_over, decimals = 1) %>% 
+  tab_header(title = "Detectable Medium- and Long- Term Samples of Respirable Crystalline Silica Exceeding the PEL by Year") %>% 
+  tab_footnote("PEL = 50 µg/m³")
+
 ``` 
+
+
 
 ## Over PEL Plot: 
 
